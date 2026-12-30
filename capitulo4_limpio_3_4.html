@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestro Storybook · 3 Años Juntos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            crema: '#f6f0e4',
+            pergamino: '#fdf9f0',
+            dorado: '#a9854c',
+            salvia: '#697b68',
+            marron: '#382b27',
+            marronSuave: '#5e4c46',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'sans-serif'],
+            mano: ['Caveat', 'cursive'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f6f0e4;
+      background-image:
+        radial-gradient(rgba(169, 133, 76, 0.09) 1px, transparent 0),
+        radial-gradient(rgba(105, 123, 104, 0.06) 1px, transparent 0);
+      background-size: 26px 26px;
+      background-position: 0 0, 13px 13px;
+      color: #382b27;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+
+    .ticket-header {
+      background: linear-gradient(145deg, #fdf9f0 0%, #efe4ce 100%);
+      border: 1.5px solid #a9854c;
+      box-shadow: 0 12px 26px -14px rgba(56, 43, 39, 0.28);
+    }
+
+    .polaroid-card {
+      background: #ffffff;
+      padding: 12px 12px 18px 12px;
+      box-shadow:
+        0 14px 28px -12px rgba(56, 43, 39, 0.28),
+        0 4px 10px -4px rgba(56, 43, 39, 0.12);
+    }
+
+    @keyframes softPulse {
+      0% { box-shadow: 0 0 0 0 rgba(169, 133, 76, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(169, 133, 76, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(169, 133, 76, 0); }
+    }
+    .is-playing {
+      animation: softPulse 2.1s infinite;
+    }
+  
+    body.theme-ruta {
+      background: linear-gradient(160deg, #f3e5d3 0%, #e4c7a5 55%, #d6b18a 100%) !important;
+      color: #2f231b !important;
+    }
+    body.theme-ruta .ticket-header {
+      background: linear-gradient(145deg, #fff8ee 0%, #ebd3b5 100%) !important;
+      border-color: #b5653a !important;
+    }
+    body.theme-ruta .bg-marron { background-color: #8c3f27 !important; }
+    body.theme-ruta .bg-dorado { background-color: #b5653a !important; }
+    body.theme-ruta .text-salvia { color: #8c3f27 !important; }
+    #fx-canvas-ruta { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2; }
+    main, footer { position: relative; z-index: 10; }
+
+  </style>
+</head>
+<body class="theme-ruta font-sans antialiased min-h-screen flex flex-col">
+
+  <canvas id="fx-canvas-ruta" aria-hidden="true"></canvas>
+  <main class="w-full max-w-md mx-auto px-4 pt-5 pb-10 flex-1 flex flex-col gap-5">
+
+    <!-- 1. Reproductor de música -->
+    <section aria-label="Reproductor de música de fondo" class="bg-pergamino/95 border border-dorado/45 rounded-2xl px-3.5 py-3 shadow-sm flex flex-col gap-2">
+      <audio id="bg-audio" preload="metadata" loop autoplay>
+        <source src="audio/Se-Vienen-Cositas.mp3" type="audio/mpeg" />
+      </audio>
+
+      <div class="flex items-center gap-3">
+        <button id="audio-btn" type="button" aria-label="Reproducir o pausar música" class="w-11 h-11 shrink-0 rounded-full bg-marron text-crema flex items-center justify-center shadow hover:bg-marronSuave active:scale-95 transition">
+          <svg id="play-icon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <div class="flex-1 min-w-0">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-salvia truncate">
+            Banda Sonora · Aniversario #3
+          </p>
+          <p id="audio-status" class="text-xs font-medium text-marron truncate">
+            Toca Play para iniciar la música
+          </p>
+          <div class="mt-1.5 w-full h-1.5 bg-dorado/20 rounded-full overflow-hidden">
+            <div id="audio-bar" class="h-full w-0 bg-gradient-to-r from-dorado to-salvia rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav aria-label="Capítulos" class="grid grid-cols-5 gap-1 bg-pergamino/90 border border-dorado/35 p-1.5 rounded-2xl shadow-sm">
+      <a href="capitulo3.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">← Capítulo anterior</a>
+      <a href="capitulo5.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Siguiente capítulo →</a>
+      <a href="capitulo4.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold bg-marron text-crema shadow transition text-center">Cap. 4</a>
+      <a href="capitulo5.html" class="py-2 px-1 rounded-xl text-[10px] font-semibold text-marronSuave hover:bg-crema transition text-center">Cap. 5</a>
+    </nav>
+
+    <!-- 3. Encabezado tipo boleto -->
+    <header class="ticket-header rounded-2xl px-5 py-5 text-center relative overflow-hidden">
+      <p id="chapter-kicker" class="text-[10px] font-semibold uppercase tracking-[0.24em] text-salvia mb-1"></p>
+      <h1 id="chapter-title" class="font-serif text-3xl font-bold text-marron tracking-tight"></h1>
+      <div class="flex items-center justify-center gap-2 my-2.5">
+        <span class="h-px w-8 bg-dorado/60"></span>
+        <span class="text-dorado text-xs">✦</span>
+        <span class="h-px w-8 bg-dorado/60"></span>
+      </div>
+      <p id="chapter-meta" class="text-[11px] font-medium tracking-[0.18em] text-marronSuave uppercase"></p>
+    </header>
+
+    <!-- 4. Dedicatoria -->
+    <section class="bg-pergamino/90 border border-dorado/35 rounded-2xl px-5 py-4 shadow-sm">
+      <p id="chapter-note-label" class="text-[10px] font-semibold uppercase tracking-[0.2em] text-salvia mb-1.5"></p>
+      <p id="chapter-note" class="font-serif italic text-[15px] leading-relaxed text-marron"></p>
+    </section>
+
+    <!-- 5. Carrusel Polaroid -->
+    <section aria-label="Carrusel de fotografías" class="flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-salvia">Galería Polaroid</span>
+        <span id="counter" class="text-xs font-medium text-marronSuave bg-pergamino border border-dorado/35 px-2.5 py-0.5 rounded-full">1 / 8</span>
+      </div>
+
+      <div class="relative">
+        <div id="carousel-viewport" class="overflow-hidden rounded-2xl py-3 px-1 touch-pan-y select-none">
+          <div id="carousel-track" class="flex transition-transform duration-500 ease-out"></div>
+        </div>
+
+        <button id="prev-btn" type="button" aria-label="Foto anterior" class="w-10 h-10 rounded-full bg-pergamino/95 border border-dorado/50 text-marron shadow flex items-center justify-center absolute left-1 top-1/2 -translate-y-1/2 hover:bg-crema active:scale-95 transition z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button id="next-btn" type="button" aria-label="Foto siguiente" class="w-10 h-10 rounded-full bg-pergamino/95 border border-dorado/50 text-marron shadow flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 hover:bg-crema active:scale-95 transition z-10">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="dots" class="flex items-center justify-center gap-2"></div>
+      <p class="text-center text-[11px] text-marronSuave/80">
+        Desliza con el dedo o usa las flechas para cambiar de foto.
+      </p>
+    </section>
+
+    <div class="flex items-center justify-between gap-3 pt-1">
+      <a href="capitulo3.html" class="flex-1 py-2.5 rounded-xl border border-dorado/50 bg-pergamino text-marron text-xs font-semibold uppercase tracking-wider text-center transition hover:bg-crema">← Capítulo anterior</a>
+      <a href="capitulo5.html" class="flex-1 py-2.5 rounded-xl bg-dorado text-pergamino text-xs font-semibold uppercase tracking-wider text-center transition hover:opacity-90">Siguiente capítulo →</a>
+    </div>
+
+  </main>
+
+  <footer class="text-center pb-6 px-4">
+    <p class="text-[11px] tracking-[0.18em] uppercase text-marronSuave/80">
+      Nuestro Storybook · Edición 5 Capítulos · 21 Dic 2026
+    </p>
+  </footer>
+
+  <script>
+    const CHAPTER = {
+      kicker: "Álbum de Aniversario · 3 Años",
+      title: "Capítulo 4: Nuestras Aventuras",
+      meta: "2023–2026 · RUTAS Y ESCAPADAS",
+      noteLabel: "Bitácora de aventuras",
+      note: "“Hay capítulos que no se miden en días, sino en kilómetros compartidos y en esa manía tan nuestra de no aceptar un «no se puede» como respuesta. Somos de inventar: de convertir una tarde cualquiera en casa en un refugio de risas, y de soltar amarras cuando el cuerpo pide aire nuevo. Nos hemos perdido en pozos escondidos de río, en playas abiertas y en islas donde cada rincón parecía guardado solo para nosotros; hemos rodado en moto entre pueblos, parques, cascadas, otros estados e incluso cruzando hacia Colombia para celebrar tu cumpleaños. Entre zoológicos, ferias y carruseles —con esa anécdota inolvidable de cuando me mareé en las sillas voladoras y tú no parabas de reír—, horas de carro llenas de música y juegos, rutas infinitas en moto y vuelos en avión hacia destinos que apenas imaginábamos, cada desvío confirmó lo mismo: no importa el mapa, importa la complicidad de ir juntos.. Y lo mejor es que esta historia no se queda aquí: muy pronto nos toca cambiar el mapa de nuevo. Medellín y Guatapé nos esperan con sus calles y sus vistas, y hasta el concierto de Rawayana ya nos está esperando en el calendario para cantarlo a todo pulmón; se abre un capítulo nuevo que apenas está por comenzar — porque se vienen cositas, y no hay mejor plan que vivirlas contigo.”",
+      ticket: {"title": "Pase #04 · Aventuras", "desc": "Kilómetros compartidos y risas.", "code": "COL-C4-ADV", "url": "https://example.com/c4"},
+      photos: [{"title": "Foto 30", "caption": "Todavía me río solo viendo tu cara aquí. Me encanta cuando se te olvida todo y solo disfrutas el momento.", "date": "Rueda de carrusel", "tilt": "rotate-1", "src": "Fotos/foto30.jpg"}, {"title": "Foto 31", "caption": "Empezar el 2025 así, con un becerro al frente y cero pretensiones, me recordó lo fácil que es ser felices.", "date": "1 Ene 2025", "tilt": "-rotate-1", "src": "Fotos/foto31.jpg"}, {"title": "Foto 32", "caption": "Celebrarte en Chinácota fue un regalo para mí. Verte contenta ahí, con ese paisaje, es de las cosas que más guardo.", "date": "Cumpleaños en Chinácota", "tilt": "rotate-1", "src": "Fotos/foto32.jpg"}, {"title": "Foto 33", "caption": "Qué bien se siente mirar por el retrovisor y saber que vienes conmigo. Ahí ya no hace falta planear más.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto33.jpg"}, {"title": "Foto 34", "caption": "Ese 2 de enero en Mérida pasó de frío bonito a susto feo con la caída de Maduro, y aun así solo pensaba en sacarte de ahí a salvo.", "date": "2 Ene 2026", "tilt": "rotate-1", "src": "Fotos/foto34.jpg"}, {"title": "Foto 35", "caption": "Aquí te creíste la dueña de la plaza —y honestamente, te quedó perfecto. Me da risa y orgullo verte así.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto35.jpg"}, {"title": "Foto 36", "caption": "Paramos un segundo en esta capilla y el cansancio se fue. Me gusta mucho cómo nos vemos cuando bajamos el ritmo.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto36.jpg"}, {"title": "Foto 37", "caption": "Tu primera vez en parapente en La Grita, con todo ese frío y neblina... me dio nervios, pero me fascinó verte animarte.", "date": "La Grita · Parapente", "tilt": "-rotate-1", "src": "Fotos/foto37.jpg"}, {"title": "Foto 38", "caption": "Una escapada solo para nosotros en esta isla, con una vista hermosa y ese mar que parecía guardado para los dos. Ahí me confirmaste que cualquier plan mejora cuando nos fugamos juntos.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto38.jpg"}, {"title": "Foto 39", "caption": "Vacaciones en Chichiriviche: sol, mar y esa calma de desconectarnos solo para nosotros.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto39.jpg"}, {"title": "Foto 40", "caption": "El grado de tu prima: disfrazados y riéndonos sin parar. Contigo toda fiesta se vuelve inolvidable.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto40.jpg"}, {"title": "Foto 41", "caption": "Nuestro primer viaje a la playa juntos; ahí empezó esa manía de perseguir el mar de tu mano.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto41.jpg"}, {"title": "Foto 42", "caption": "Primera vez en el carrusel y yo mareado en las sillas voladoras mientras tú no parabas de reír.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto42.jpg"}, {"title": "Foto 43", "caption": "Paseo en moto aventurando sin mapa: con el viento y tú detrás, cualquier ruta es el mejor plan.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto43.jpg"}, {"title": "Foto 44", "caption": "Haciendo locuras en Mérida; entre frío y ocurrencias, cada escapada se vuelve historia.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto44.jpg"}, {"title": "Foto 45", "caption": "Otra aventura en moto: kilómetros de buena vibra y paradas donde el camino siempre vale la pena.", "date": "", "tilt": "-rotate-1", "src": "Fotos/foto45.jpg"}, {"title": "Foto 46", "caption": "A veces ni hace falta mirar a la cámara; este pedazo de mar y salinas contigo ya me sobra para decir que valió la pena subir todos los escalones del faro.", "date": "", "tilt": "rotate-1", "src": "Fotos/foto46.jpg"}],
+    };
+    const IS_CAP_4 = false;
+    const QR_DATA = "https://example.com/c4";
+    const DOWNLOAD_NAME = "capitulo4-storybook.html";
+
+    let currentSlide = 0;
+    const track = document.getElementById('carousel-track');
+    const dotsEl = document.getElementById('dots');
+    const counterEl = document.getElementById('counter');
+
+    function createPolaroidFallback(title, date) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fdf9f0"/>
+              <stop offset="100%" stop-color="#efe4ce"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#paper)"/>
+          <rect x="18" y="18" width="364" height="264" rx="8" fill="none" stroke="#a9854c" stroke-width="1.5" stroke-dasharray="6 5" opacity="0.65"/>
+          <circle cx="200" cy="118" r="24" fill="none" stroke="#697b68" stroke-width="2" opacity="0.8"/>
+          <path d="M188 124 L197 113 L205 121 L211 115 L218 124 Z" fill="#697b68" opacity="0.7"/>
+          <text x="200" y="176" text-anchor="middle" font-family="Georgia, serif" font-size="22" font-weight="bold" fill="#382b27">${title}</text>
+          <text x="200" y="202" text-anchor="middle" font-family="sans-serif" font-size="12" letter-spacing="2" fill="#a9854c">${date}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function buildCarousel() {
+      const photos = CHAPTER.photos;
+      track.innerHTML = '';
+      dotsEl.innerHTML = '';
+
+      photos.forEach((item, index) => {
+        const fallbackUri = createPolaroidFallback(item.title, item.date);
+        const slide = document.createElement('div');
+        slide.className = 'w-full shrink-0 px-4 flex justify-center';
+        slide.innerHTML = `
+          <figure class="polaroid-card w-full max-w-[300px] rounded-sm ${item.tilt}">
+            <div class="w-full aspect-[4/3] overflow-hidden rounded-[2px] border border-dorado/20 bg-crema">
+              <img
+                src="${item.src}"
+                alt="${item.title}"
+                loading="lazy"
+                class="w-full h-full object-cover object-center"
+                onerror="this.onerror=null; this.src='${fallbackUri}';"
+              />
+            </div>
+            <figcaption class="pt-3 text-center">
+              <p class="font-mano text-[22px] leading-snug text-marron">${item.caption}</p>
+              <p class="text-[10px] font-semibold tracking-[0.2em] uppercase text-dorado mt-1">${item.date}</p>
+            </figcaption>
+          </figure>
+        `;
+        track.appendChild(slide);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Ir a ${item.title}`);
+        dot.addEventListener('click', () => goToSlide(index));
+        dotsEl.appendChild(dot);
+      });
+
+      syncCarousel();
+    }
+
+    function syncCarousel() {
+      const total = CHAPTER.photos.length;
+      track.style.transform = `translateX(-${currentSlide * 100}%)`;
+      counterEl.textContent = `${currentSlide + 1} / ${total}`;
+      Array.from(dotsEl.children).forEach((dot, idx) => {
+        dot.className = idx === currentSlide
+          ? 'h-2 w-6 rounded-full bg-dorado transition-all duration-300'
+          : 'h-2 w-2 rounded-full bg-dorado/35 transition-all duration-300';
+      });
+    }
+
+    function goToSlide(index) {
+      const total = CHAPTER.photos.length;
+      currentSlide = (index + total) % total;
+      syncCarousel();
+    }
+
+    function initChapter() {
+      document.title = `${CHAPTER.title} · Nuestro Storybook`;
+      document.getElementById('chapter-kicker').textContent = CHAPTER.kicker;
+      document.getElementById('chapter-title').textContent = CHAPTER.title;
+      document.getElementById('chapter-meta').textContent = CHAPTER.meta;
+      document.getElementById('chapter-note-label').textContent = CHAPTER.noteLabel;
+      document.getElementById('chapter-note').textContent = CHAPTER.note;
+
+      buildCarousel();
+    }
+
+    document.getElementById('prev-btn').addEventListener('click', () => goToSlide(currentSlide - 1));
+    document.getElementById('next-btn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+    const viewport = document.getElementById('carousel-viewport');
+    let startX = 0;
+    viewport.addEventListener('touchstart', (e) => { startX = e.changedTouches[0].screenX; }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const diff = startX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 38) goToSlide(diff > 0 ? currentSlide + 1 : currentSlide - 1);
+    }, { passive: true });
+
+    const bgAudio = document.getElementById('bg-audio');
+    const audioBtn = document.getElementById('audio-btn');
+    const playIcon = document.getElementById('play-icon');
+    const pauseIcon = document.getElementById('pause-icon');
+    const audioStatus = document.getElementById('audio-status');
+    const audioBar = document.getElementById('audio-bar');
+
+    let ctx = null;
+    let playing = false;
+    let usingFallback = false;
+    let userPaused = false;
+    let stepTimer = null;
+    let barTimer = null;
+    let barProgress = 0;
+    let noteIndex = 0;
+    let unlockBound = false;
+    const NOTES = [174.61, 220.00, 261.63, 329.63, 146.83, 220.00, 261.63, 349.23];
+
+    function setPlayingUI(isPlaying) {
+      playing = isPlaying;
+      playIcon.classList.toggle('hidden', isPlaying);
+      pauseIcon.classList.toggle('hidden', !isPlaying);
+      audioBtn.classList.toggle('is-playing', isPlaying);
+    }
+
+    function clearAudioTimers() {
+      clearInterval(stepTimer);
+      clearInterval(barTimer);
+      stepTimer = null;
+      barTimer = null;
+    }
+
+    function startProgressWatcher() {
+      clearInterval(barTimer);
+      barTimer = setInterval(() => {
+        if (!usingFallback && bgAudio.duration && !Number.isNaN(bgAudio.duration)) {
+          audioBar.style.width = `${(bgAudio.currentTime / bgAudio.duration) * 100}%`;
+        }
+      }, 300);
+    }
+
+    function pluckNote(freq) {
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1150, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.06, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now);
+      osc.stop(now + 1.4);
+    }
+
+    function startFallbackAudio() {
+      clearAudioTimers();
+      usingFallback = true;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!ctx) ctx = new AudioContextClass();
+      if (ctx.state === 'suspended') ctx.resume();
+      setPlayingUI(true);
+      pluckNote(NOTES[noteIndex % NOTES.length]);
+      noteIndex++;
+      stepTimer = setInterval(() => {
+        pluckNote(NOTES[noteIndex % NOTES.length]);
+        noteIndex++;
+      }, 620);
+      barTimer = setInterval(() => {
+        barProgress = (barProgress + 3) % 100;
+        audioBar.style.width = `${barProgress}%`;
+      }, 300);
+      audioStatus.textContent = 'Respaldo Web Audio (revisa audio/Se-Vienen-Cositas.mp3)';
+    }
+
+    function bindUnlockOnTouch() {
+      if (unlockBound) return;
+      unlockBound = true;
+      const unlock = () => {
+        if (!playing && !userPaused) {
+          startMusic(false);
+        }
+      };
+      document.addEventListener('pointerdown', unlock, { once: true, passive: true });
+      document.addEventListener('touchstart', unlock, { once: true, passive: true });
+      document.addEventListener('keydown', unlock, { once: true });
+    }
+
+    async function startMusic(isAuto = false) {
+      userPaused = false;
+      clearAudioTimers();
+      try {
+        bgAudio.muted = false;
+        await bgAudio.play();
+        usingFallback = false;
+        setPlayingUI(true);
+        audioStatus.textContent = 'Reproduciendo Se-Vienen-Cositas.mp3…';
+        startProgressWatcher();
+      } catch (_) {
+        if (isAuto) {
+          setPlayingUI(false);
+          audioStatus.textContent = 'Toca la pantalla para iniciar la música';
+          bindUnlockOnTouch();
+        } else {
+          startFallbackAudio();
+        }
+      }
+    }
+
+    function stopMusic() {
+      userPaused = true;
+      clearAudioTimers();
+      bgAudio.pause();
+      if (ctx && ctx.state === 'running') {
+        ctx.suspend().catch(() => {});
+      }
+      setPlayingUI(false);
+      audioStatus.textContent = usingFallback
+        ? 'Respaldo pausado — Toca Play'
+        : 'Música pausada — Toca Play';
+    }
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (playing) stopMusic();
+      else startMusic(false);
+    });
+
+    bgAudio.addEventListener('play', () => {
+      usingFallback = false;
+      userPaused = false;
+      setPlayingUI(true);
+      audioStatus.textContent = 'Reproduciendo Se-Vienen-Cositas.mp3…';
+      startProgressWatcher();
+    });
+
+    bgAudio.addEventListener('pause', () => {
+      if (!usingFallback) {
+        clearInterval(barTimer);
+        barTimer = null;
+        setPlayingUI(false);
+        if (!userPaused) {
+          audioStatus.textContent = 'Toca la pantalla para iniciar la música';
+          bindUnlockOnTouch();
+        } else {
+          audioStatus.textContent = 'Música pausada — Toca Play';
+        }
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      startMusic(true);
+    });
+
+    (() => {
+      const c = document.getElementById('fx-canvas-ruta'); if (!c) return;
+      const ctx = c.getContext('2d'); let w=0,h=0,motes=[];
+      function resize(){ w=c.width=innerWidth; h=c.height=innerHeight; motes=Array.from({length:30},()=>({x:Math.random()*w,y:Math.random()*h,vx:0.6+Math.random()*1.2,r:1.5+Math.random()*2.5,a:0.2+Math.random()*0.3})); }
+      function loop(){ ctx.clearRect(0,0,w,h); motes.forEach(m=>{ m.x+=m.vx; if(m.x>w+20){m.x=-20;m.y=Math.random()*h;} ctx.fillStyle=`rgba(181,101,58,${m.a})`; ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,Math.PI*2); ctx.fill(); }); requestAnimationFrame(loop); }
+      addEventListener('resize',resize,{passive:true}); resize(); loop();
+    })();
+
+    initChapter();
+  </script>
+</body>
+</html>
